@@ -83,8 +83,8 @@ INSTALLED_APPS = [
     'rest_framework',
 
     # apps
-    'category',
-    'command',
+    'category.apps.CategoryConfig',
+    'command.apps.CommandConfig',
     'routine',
     'option',
     'creator',
