@@ -1,35 +1,32 @@
-from django.db.models import Q
-from django.db.models import F
-from django.db.models import Prefetch
-from django.utils.translation import activate
+from django.contrib.gis import measure
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.viewsets import ViewSet, ModelViewSet
+from rest_framework.viewsets import ViewSet, ReadOnlyModelViewSet
 from rest_framework.decorators import action
 
-from command.services.command_service import CommandService
+from .services import CommandService
 from .models import Command
 from .serializers import CommandSerializer
 
+from devknowhow.profiling import timed_view, measure
 
-class CommandViewSet(ModelViewSet):
+
+class CommandViewSet(ReadOnlyModelViewSet):
     serializer_class = CommandSerializer
     queryset = Command.objects.none()
 
+    @timed_view
     def list(self, request, *args, **kwargs):
-        lang = request.headers.get("Accept-Language", "en")
-        activate(lang)
+        with measure("service", request.timings):
+            data = CommandService.get_all_active()
 
-        commands = CommandService.get_all_active()
-        serializer = self.get_serializer(commands, many=True)
-        return Response(serializer.data)
+        return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
         command = CommandService.get_by_id(kwargs["pk"])
         serializer = self.get_serializer(command)
         return Response(serializer.data)
     
-
 class CommandCopyIncrementViewSet(ViewSet):
     @action(detail=True, methods=['post'])
     def increment_copy(self, request, pk=None):

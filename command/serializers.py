@@ -18,9 +18,15 @@ class CommandBaseSerializer(serializers.ModelSerializer):
         read_only_fields = ['active', 'created_at', 'updated_at']
 
 
+class CommandRefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Command
+        fields = ['id', 'title']
+
+
 class CommandSerializer(CommandBaseSerializer):
-    alternative = CommandBaseSerializer(many=True, read_only=True)
-    equivalent = CommandBaseSerializer(many=True, read_only=True)
+    alternative = CommandRefSerializer(many=True, read_only=True)
+    equivalent = CommandRefSerializer(many=True, read_only=True)
 
     class Meta(CommandBaseSerializer.Meta):
         fields = CommandBaseSerializer.Meta.fields + [

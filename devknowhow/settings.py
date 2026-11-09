@@ -12,6 +12,12 @@ mimetypes.add_type("text/css", ".css", True)
 env = environ.Env()
 environ.Env.read_env()
 
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"perf": {"handlers": ["console"], "level": "INFO"}},
+}
 
 SECRET_KEY = env("SECRET_KEY")
 
@@ -130,6 +136,8 @@ DATABASES = {
         'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
         'HOST': os.environ.get('POSTGRES_HOST'),
         'PORT': os.environ.get('POSTGRES_PORT'),
+        "CONN_MAX_AGE": 600,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
