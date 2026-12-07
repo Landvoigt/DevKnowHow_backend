@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django.contrib.admin import ActionLocation
+from django.db.models import StringAgg, Value
 from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
-from django.contrib.postgres.aggregates import StringAgg
 
 from category.models import Category
 from option.models import Option
@@ -113,8 +114,8 @@ class CommandAdmin(TranslationAdmin):
 
     actions = [activate, deactivate, 'delete_selected']
 
-    def get_actions(self, request):
-        actions = super().get_actions(request)
+    def get_actions(self, request, action_location=ActionLocation.CHANGE_LIST):
+        actions = super().get_actions(request, action_location=action_location)
 
         for category in Category.objects.all():
             add_action = make_add_to_category_action(category)
@@ -138,8 +139,8 @@ class CommandAdmin(TranslationAdmin):
         return qs.annotate(
             category_titles=StringAgg(
                 'category__title',
-                delimiter=', ',
-                ordering='category__title'
+                delimiter=Value(', '),
+                order_by='category__title'
             )
         )
 
