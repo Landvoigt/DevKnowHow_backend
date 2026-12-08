@@ -150,28 +150,4 @@ class CommandAdmin(TranslationAdmin):
     category_list.short_description = 'Category'
     category_list.admin_order_field = 'category_titles'
 
-    # def category_field(self, db_field, request, **kwargs):
-    #     if db_field.name == "category":
-    #         from category.models import Category
-    #         categories = Category.objects.all()
-    #         if categories.count() == 1:
-    #             kwargs["initial"] = categories
-    #     return super().category_field(db_field, request, **kwargs)
-
-    # def alternative_field(self, db_field, request, **kwargs):
-    #     if db_field.name == "alternative":
-    #         from .models import Command
-    #         alternatives = Command.objects.all()
-    #         if alternatives.count() == 1:
-    #             kwargs["initial"] = alternatives
-    #     return super().alternative_field(db_field, request, **kwargs)
-
-    # def equivalent_field(self, db_field, request, **kwargs):
-    #     if db_field.name == "equivalent":
-    #         from .models import Command
-    #         equivalents = Command.objects.all()
-    #         if equivalents.count() == 1:
-    #             kwargs["initial"] = equivalents
-    #     return super().equivalent_field(db_field, request, **kwargs)
-
 admin.site.register(Command, CommandAdmin)

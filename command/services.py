@@ -8,7 +8,7 @@ from option.models import Option
 
 
 class CommandService:
-    CACHE_TIMEOUT = 60 * 15  # 15 Minuten
+    CACHE_TIMEOUT = 60 * 15  # 15 min
 
     CACHE_ALL = "commands:all"
     CACHE_DETAIL = "command:{id}"
