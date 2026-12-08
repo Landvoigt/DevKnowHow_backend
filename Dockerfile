@@ -18,4 +18,4 @@ ENV DJANGO_SETTINGS_MODULE=devknowhow.settings
 ENV PYTHONUNBUFFERED=1
 ENV DEBUG=False
 
-ENTRYPOINT ["sh", "-c", "python manage.py collectstatic --noinput && gunicorn devknowhow.wsgi:application --bind 0.0.0.0:8000 --workers 3"]
+ENTRYPOINT ["sh", "-c", "python manage.py collectstatic --noinput && python manage.py createcachetable && gunicorn devknowhow.wsgi:application --bind 0.0.0.0:8000 --workers 3"]
