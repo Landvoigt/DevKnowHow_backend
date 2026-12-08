@@ -1,4 +1,3 @@
-from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.db.models import Q
@@ -36,34 +35,28 @@ class SearchView(APIView):
         if not query:
             return Response(SearchResult([], []).to_dict())
 
-        try:
-            IGNORED_PREFIXES = ['sudo']
+        IGNORED_PREFIXES = ['sudo']
 
-            words = query.lower().split()
-            filtered_words = [w for w in words if w not in IGNORED_PREFIXES]
-            cleaned_query = " ".join(filtered_words)
+        words = query.lower().split()
+        filtered_words = [w for w in words if w not in IGNORED_PREFIXES]
+        cleaned_query = " ".join(filtered_words)
 
-            command_qs = CommandService._base_queryset().filter(
-                Q(title__icontains=cleaned_query) |
-                Q(description__icontains=cleaned_query) |
-                Q(category__title__icontains=cleaned_query) |
-                Q(category__description__icontains=cleaned_query)
-            ).distinct().order_by("title", "id")
+        command_qs = CommandService._base_queryset().filter(
+            Q(title__icontains=cleaned_query) |
+            Q(description__icontains=cleaned_query) |
+            Q(category__title__icontains=cleaned_query) |
+            Q(category__description__icontains=cleaned_query)
+        ).distinct().order_by("title", "id")
 
-            category_qs = Category.objects.filter(
-                active=True
-            ).filter(
-                Q(title__icontains=cleaned_query) |
-                Q(description__icontains=cleaned_query)
-            ).distinct().order_by("title", "id")
+        category_qs = Category.objects.filter(
+            active=True
+        ).filter(
+            Q(title__icontains=cleaned_query) |
+            Q(description__icontains=cleaned_query)
+        ).distinct().order_by("title", "id")
 
-            command_serialized = CommandSerializer(command_qs, many=True, context={'request': request}).data
-            category_serialized = CategorySerializer(category_qs, many=True, context={'request': request}).data
+        command_serialized = CommandSerializer(command_qs, many=True, context={'request': request}).data
+        category_serialized = CategorySerializer(category_qs, many=True, context={'request': request}).data
 
-            search_result = SearchResult(command_serialized, category_serialized)
-            return Response(search_result.to_dict())
-        
-        except Exception as e:
-            import traceback
-            traceback.print_exc()
-            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        search_result = SearchResult(command_serialized, category_serialized)
+        return Response(search_result.to_dict())
