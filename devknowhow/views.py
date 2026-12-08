@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from django.db.models import Q
 from typing import List
 
-from command.models import Command
 from command.serializers import CommandSerializer
+from command.services import CommandService
 from category.models import Category
 from category.serializers import CategorySerializer
 
@@ -43,21 +43,19 @@ class SearchView(APIView):
             filtered_words = [w for w in words if w not in IGNORED_PREFIXES]
             cleaned_query = " ".join(filtered_words)
 
-            command_qs = Command.objects.filter(
-                active=True
-            ).filter(
+            command_qs = CommandService._base_queryset().filter(
                 Q(title__icontains=cleaned_query) |
                 Q(description__icontains=cleaned_query) |
                 Q(category__title__icontains=cleaned_query) |
                 Q(category__description__icontains=cleaned_query)
-            ).distinct()
+            ).distinct().order_by("title", "id")
 
             category_qs = Category.objects.filter(
                 active=True
             ).filter(
                 Q(title__icontains=cleaned_query) |
                 Q(description__icontains=cleaned_query)
-            ).distinct()
+            ).distinct().order_by("title", "id")
 
             command_serialized = CommandSerializer(command_qs, many=True, context={'request': request}).data
             category_serialized = CategorySerializer(category_qs, many=True, context={'request': request}).data

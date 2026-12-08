@@ -20,5 +20,5 @@ class Routine(models.Model):
         return self.title
     
     def increment_copy_count(self):
-        self.copy_count += 1
-        self.save()
+        Routine.objects.filter(pk=self.pk).update(copy_count=models.F("copy_count") + 1)
+        self.refresh_from_db(fields=["copy_count"])
