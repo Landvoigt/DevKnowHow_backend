@@ -4,8 +4,7 @@ from .views import MessageViewSet
 
 
 router = DefaultRouter()
-# Aktuell nicht gebraucht. Vor dem Einkommentieren Berechtigungen setzen:
-# GET würde sonst alle Nachrichten öffentlich ausliefern.
+
 # router.register(r'message', MessageViewSet, basename='message')
 
 urlpatterns = [

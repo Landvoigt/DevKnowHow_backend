@@ -29,7 +29,7 @@ class CommandViewSet(ReadOnlyModelViewSet):
         return Response(serializer.data)
     
 class CommandCopyIncrementViewSet(ViewSet):
-    permission_classes = [AllowAny]  # Copy-Zähler darf jeder hochzählen
+    permission_classes = [AllowAny]
 
     @action(detail=True, methods=['post'])
     def increment_copy(self, request, pk=None):

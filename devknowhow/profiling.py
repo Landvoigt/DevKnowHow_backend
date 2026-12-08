@@ -3,6 +3,7 @@ import time
 from contextlib import contextmanager
 from functools import wraps
 
+from django.conf import settings
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
@@ -30,6 +31,9 @@ def timed_view(func):
     def wrapper(self, request, *args, **kwargs):
         timings: dict = {}
         request.timings = timings
+
+        if not settings.DEBUG:
+            return func(self, request, *args, **kwargs)
 
         with CaptureQueriesContext(connection) as ctx:
             start = time.perf_counter()

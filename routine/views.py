@@ -74,7 +74,7 @@ class RoutinesByCategoryViewSet(BaseRoutineViewSet):
 
 
 class RoutineCopyIncrementViewSet(ViewSet):
-    permission_classes = [AllowAny]  # Copy-Zähler darf jeder hochzählen
+    permission_classes = [AllowAny]
 
     @action(detail=True, methods=['post'])
     def increment_copy(self, request, pk=None):
