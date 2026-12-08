@@ -68,6 +68,13 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     'sentry-trace',
 ]
 
+REST_FRAMEWORK = {
+    # Lesen für alle, Schreiben nur mit Login (Admin-Session)
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+}
+
 ROOT_URLCONF = 'devknowhow.urls'
 
 INSTALLED_APPS = [

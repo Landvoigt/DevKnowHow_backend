@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet, ReadOnlyModelViewSet
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 
 from .services import CommandService
 from .models import Command
@@ -28,6 +29,8 @@ class CommandViewSet(ReadOnlyModelViewSet):
         return Response(serializer.data)
     
 class CommandCopyIncrementViewSet(ViewSet):
+    permission_classes = [AllowAny]  # Copy-Zähler darf jeder hochzählen
+
     @action(detail=True, methods=['post'])
     def increment_copy(self, request, pk=None):
         try:

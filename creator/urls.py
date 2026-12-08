@@ -4,7 +4,9 @@ from .views import CreatorViewSet
 
 
 router = DefaultRouter()
-router.register(r'creator', CreatorViewSet, basename='creator')
+# Aktuell nicht gebraucht. Vor dem Einkommentieren Berechtigungen setzen:
+# GET würde sonst alle E-Mail-Adressen öffentlich ausliefern.
+# router.register(r'creator', CreatorViewSet, basename='creator')
 
 urlpatterns = [
     path('', include(router.urls)),

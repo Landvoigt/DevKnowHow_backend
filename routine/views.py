@@ -3,14 +3,18 @@ from django.db.models import Q
 from django.utils.translation import activate
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.viewsets import ViewSet, ModelViewSet
+from rest_framework.viewsets import ViewSet, ReadOnlyModelViewSet  # , ModelViewSet
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 from category.models import Category
 from .models import Routine
 from .serializers import RoutineSerializer
 
 
-class BaseRoutineViewSet(ModelViewSet):
+# Aktuell nur lesend. Für create/update/delete wieder ModelViewSet verwenden
+# und die perform_*-Methoden unten einkommentieren.
+# class BaseRoutineViewSet(ModelViewSet):
+class BaseRoutineViewSet(ReadOnlyModelViewSet):
     serializer_class = RoutineSerializer
 
     def apply_search_filter(self, queryset):
@@ -23,14 +27,14 @@ class BaseRoutineViewSet(ModelViewSet):
             )
         return queryset
     
-    def perform_create(self, serializer):
-        serializer.save()
+    # def perform_create(self, serializer):
+    #     serializer.save()
 
-    def perform_update(self, serializer):
-        serializer.save()
+    # def perform_update(self, serializer):
+    #     serializer.save()
 
-    def perform_destroy(self, instance):
-        instance.delete()
+    # def perform_destroy(self, instance):
+    #     instance.delete()
     
 
 class RoutineViewSet(BaseRoutineViewSet):
@@ -70,6 +74,8 @@ class RoutinesByCategoryViewSet(BaseRoutineViewSet):
 
 
 class RoutineCopyIncrementViewSet(ViewSet):
+    permission_classes = [AllowAny]  # Copy-Zähler darf jeder hochzählen
+
     @action(detail=True, methods=['post'])
     def increment_copy(self, request, pk=None):
         try:
