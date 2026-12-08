@@ -1,14 +1,20 @@
 from django.contrib import admin
 from modeltranslation.admin import TranslationAdmin
 from .models import Category
+from .services import CategoryService
+from command.services import CommandService
 
 
 def activate(modeladmin, request, queryset):
     updated_count = queryset.update(active=True)
+    CategoryService.invalidate_all()
+    CommandService.clear_cache()
     modeladmin.message_user(request, f"{updated_count} successfully activated categories.")
 
 def deactivate(modeladmin, request, queryset):
     updated_count = queryset.update(active=False)
+    CategoryService.invalidate_all()
+    CommandService.clear_cache()
     modeladmin.message_user(request, f"{updated_count} successfully deactivated categories.")
 
 activate.short_description = "Activate selected categories"

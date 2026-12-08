@@ -5,14 +5,19 @@ from modeltranslation.admin import TranslationAdmin
 from .models import Option
 from category.models import Category
 from command.models import Command
+from command.services import CommandService
 
 
 def activate(modeladmin, request, queryset):
+    command_ids = set(queryset.values_list("command_id", flat=True))
     updated_count = queryset.update(active=True)
+    CommandService.clear_cache_many(command_ids)
     modeladmin.message_user(request, f"{updated_count} successfully activated options.")
 
 def deactivate(modeladmin, request, queryset):
+    command_ids = set(queryset.values_list("command_id", flat=True))
     updated_count = queryset.update(active=False)
+    CommandService.clear_cache_many(command_ids)
     modeladmin.message_user(request, f"{updated_count} successfully deactivated options.")
 
 activate.short_description = "Activate selected options"

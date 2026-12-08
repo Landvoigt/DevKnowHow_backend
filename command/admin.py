@@ -6,6 +6,7 @@ from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from category.models import Category
 from option.models import Option
 from .models import Command
+from .services import CommandService
 
 from django import forms
 from django.contrib.postgres.forms import SplitArrayField
@@ -13,11 +14,15 @@ from django.contrib.admin.widgets import FilteredSelectMultiple
 
 
 def activate(modeladmin, request, queryset):
+    ids = list(queryset.values_list("pk", flat=True))
     updated_count = queryset.update(active=True)
+    CommandService.clear_cache_many(ids)
     modeladmin.message_user(request, f"{updated_count} successfully activated commands.")
 
 def deactivate(modeladmin, request, queryset):
+    ids = list(queryset.values_list("pk", flat=True))
     updated_count = queryset.update(active=False)
+    CommandService.clear_cache_many(ids)
     modeladmin.message_user(request, f"{updated_count} successfully deactivated commands.")
 
 activate.short_description = "Activate selected commands"

@@ -85,3 +85,8 @@ class CommandService:
 
         from category.services import CategoryService
         CategoryService.invalidate_all()
+
+    @classmethod
+    def clear_cache_many(cls, command_ids):
+        cls.clear_cache()
+        cache.delete_many([cls.CACHE_DETAIL.format(id=pk) for pk in command_ids])
