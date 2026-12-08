@@ -53,7 +53,7 @@ class OptionAdmin(TranslationAdmin):
     list_filter = ('id', 'active', 'command', 'title', 'created_at',)
     filter_horizontal = ('category',)
     list_display_links = ('title',)
-    search_fields = ('command', 'title', 'description',)
+    search_fields = ('command__title', 'title', 'description',)
     readonly_fields = ('id', 'created_at', 'updated_at',)
     ordering = ('id',)
     date_hierarchy = 'created_at'

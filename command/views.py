@@ -1,5 +1,5 @@
-from django.contrib.gis import measure
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet, ReadOnlyModelViewSet
 from rest_framework.decorators import action
@@ -24,7 +24,10 @@ class CommandViewSet(ReadOnlyModelViewSet):
         return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
-        command = CommandService.get_by_id(kwargs["pk"])
+        try:
+            command = CommandService.get_by_id(kwargs["pk"])
+        except Command.DoesNotExist:
+            raise NotFound()
         serializer = self.get_serializer(command)
         return Response(serializer.data)
     
