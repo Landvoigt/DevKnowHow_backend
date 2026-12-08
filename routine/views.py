@@ -1,6 +1,5 @@
 import re
-from django.db.models import Q
-from django.utils.translation import activate
+from django.db.models import Prefetch, Q
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet, ReadOnlyModelViewSet  # , ModelViewSet
@@ -11,11 +10,14 @@ from .models import Routine
 from .serializers import RoutineSerializer
 
 
-# Aktuell nur lesend. Für create/update/delete wieder ModelViewSet verwenden
-# und die perform_*-Methoden unten einkommentieren.
-# class BaseRoutineViewSet(ModelViewSet):
 class BaseRoutineViewSet(ReadOnlyModelViewSet):
     serializer_class = RoutineSerializer
+
+    def base_queryset(self):
+        return Routine.objects.filter(active=True).prefetch_related(
+            Prefetch("category", queryset=Category.objects.order_by("title")),
+            "alternative",
+        )
 
     def apply_search_filter(self, queryset):
         search_query = self.request.query_params.get('search', None)
@@ -41,36 +43,13 @@ class RoutineViewSet(BaseRoutineViewSet):
     queryset = Routine.objects.all()
 
     def get_queryset(self):
-        queryset = Routine.objects.filter(active=True)
-        return self.apply_search_filter(queryset)
+        return self.apply_search_filter(self.base_queryset())
 
-    def list(self, request, *args, **kwargs):
-        lang = request.headers.get("Accept-Language", "en")
-        activate(lang)
-        
-        queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
-    
 
 class RoutinesByCategoryViewSet(BaseRoutineViewSet):
     def get_queryset(self):
-        category_id = self.kwargs['category_id']
-        try:
-            category = Category.objects.get(id=category_id)
-        except Category.DoesNotExist:
-            return Routine.objects.none()
-
-        queryset = Routine.objects.filter(category=category, active=True)
+        queryset = self.base_queryset().filter(category__id=self.kwargs['category_id'])
         return self.apply_search_filter(queryset)
-    
-    def list(self, request, *args, **kwargs):
-        lang = request.headers.get("Accept-Language", "en")
-        activate(lang)
-
-        queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 
 
 class RoutineCopyIncrementViewSet(ViewSet):
